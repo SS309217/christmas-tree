@@ -83,6 +83,25 @@
       text-transform: uppercase;
       text-shadow: 0 0 22px #b58bea55;
     }
+    .greeting {
+      position: fixed;
+      z-index: 1;
+      top: 43%;
+      left: clamp(18px, 4vw, 64px);
+      width: min(330px, calc(50vw - 30px));
+      color: #f5d58e;
+      font: 400 clamp(27px, 3vw, 43px)/1.35 Georgia, "Noto Serif SC", serif;
+      letter-spacing: .06em;
+      text-shadow: 0 0 12px #f1c768aa, 0 0 34px #dcae4d66;
+      pointer-events: none;
+    }
+    .signature {
+      margin-top: 9px;
+      color: #c4a96e;
+      font: 12px/1.5 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .14em;
+      text-shadow: 0 0 12px #e4c47a66;
+    }
     .caption {
       position: fixed;
       z-index: 1;
@@ -119,6 +138,8 @@
       .line { font-size: 8px; line-height: 18px; min-height: 18px; }
       .ln { flex-basis: 22px; padding-right: 5px; }
       .eyebrow { top: 26px; font-size: 8px; letter-spacing: .22em; }
+      .greeting { top: 37%; left: 12px; width: min(170px, 46vw); font-size: clamp(18px, 5vw, 24px); }
+      .signature { margin-top: 5px; font-size: 10px; }
       .caption { bottom: 76px; }
       .subtitle { font-size: 8px; letter-spacing: .12em; }
       .replay { right: 14px; bottom: 20px; font-size: 9px; }
@@ -135,6 +156,10 @@
     <div class="code-window"><div class="code-roll" id="code-roll"></div></div>
   </aside>
   <div class="eyebrow">A little winter magic · 2026</div>
+  <div class="greeting">
+    <div>阿熙圣诞快乐</div>
+    <div class="signature">@孙跃琦</div>
+  </div>
   <div class="caption">
     <h1>圣诞快乐</h1>
     <p class="subtitle">星光汇聚 · 温暖如初</p>
