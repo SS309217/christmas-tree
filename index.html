@@ -175,7 +175,7 @@
         'wish.<span class="fn">send</span>(<span class="str">"to everyone"</span>);'
       ];
       const block = () => `<div class="code-block">${codeLines.map((line, i) =>
-        `<div class="line"><span class="ln">${String(i + 1).padStart(2, "0")}</span><span>${line}<span class="cursor"></span></span></div>`
+        `<div class="line"><span class="ln">${String(i + 1).padStart(2, "0")}</span><span>${line}${i === codeLines.length - 1 ? '<span class="cursor"></span>' : ""}</span></div>`
       ).join("")}</div>`;
       codeRoll.innerHTML = block() + block();
 
@@ -191,7 +191,7 @@
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         centerX = width * (width < 700 ? .66 : .66);
-        treeHeight = Math.min(height * .59, width * .48, 480);
+        treeHeight = Math.min(height * .59, width * (width < 700 ? .72 : .48), 480);
         treeRadius = treeHeight * .36;
         topY = Math.max(70, (height - treeHeight) * .44);
 
