@@ -95,12 +95,77 @@
       text-shadow: 0 0 12px #f1c768aa, 0 0 34px #dcae4d66;
       pointer-events: none;
     }
-    .signature {
-      margin-top: 9px;
-      color: #c4a96e;
-      font: 12px/1.5 ui-sans-serif, system-ui, sans-serif;
-      letter-spacing: .14em;
-      text-shadow: 0 0 12px #e4c47a66;
+    .name-overlay {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: #070711bd;
+      backdrop-filter: blur(9px);
+      transition: opacity .4s ease;
+    }
+    .name-overlay[hidden] { display: none; }
+    .name-overlay.is-hidden { opacity: 0; pointer-events: none; }
+    .name-card {
+      width: min(420px, 100%);
+      padding: clamp(24px, 6vw, 38px);
+      border: 1px solid #d7b76c55;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #171526f2, #0d111bf2);
+      box-shadow: 0 24px 90px #0009, 0 0 34px #9971d126, inset 0 1px #fff1;
+      text-align: center;
+    }
+    .name-kicker {
+      margin: 0 0 11px;
+      color: #c7a969;
+      font: 9px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .24em;
+    }
+    .name-title {
+      margin: 0;
+      color: #f0dfb8;
+      font: 400 clamp(22px, 5vw, 30px)/1.4 Georgia, "Noto Serif SC", serif;
+      letter-spacing: .06em;
+    }
+    .name-hint {
+      margin: 10px 0 22px;
+      color: #aaa4b5;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .name-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border: 1px solid #98815a88;
+      border-radius: 9px;
+      outline: none;
+      color: #f4e8cc;
+      background: #080b14aa;
+      font: 14px/1 ui-sans-serif, system-ui, sans-serif;
+      text-align: center;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .name-input::placeholder { color: #777684; }
+    .name-input:focus { border-color: #e2c47c; box-shadow: 0 0 0 3px #d8b15f20; }
+    .name-submit {
+      width: 100%;
+      height: 44px;
+      margin-top: 14px;
+      border: 1px solid #e8cd8e80;
+      border-radius: 9px;
+      color: #231b13;
+      background: linear-gradient(110deg, #d6b66f, #f1dda5);
+      font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .12em;
+      cursor: pointer;
+      transition: filter .2s, transform .2s;
+    }
+    .name-submit:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .name-error { margin: 9px 0 0; color: #e7a6bb; font-size: 11px; }
+    .name-error[hidden] { display: none; }
     }
     .caption {
       position: fixed;
@@ -139,7 +204,6 @@
       .ln { flex-basis: 22px; padding-right: 5px; }
       .eyebrow { top: 26px; font-size: 8px; letter-spacing: .22em; }
       .greeting { top: 37%; left: 12px; width: min(170px, 46vw); font-size: clamp(18px, 5vw, 24px); }
-      .signature { margin-top: 5px; font-size: 10px; }
       .caption { bottom: 76px; }
       .subtitle { font-size: 8px; letter-spacing: .12em; }
       .replay { right: 14px; bottom: 20px; font-size: 9px; }
@@ -156,20 +220,31 @@
     <div class="code-window"><div class="code-roll" id="code-roll"></div></div>
   </aside>
   <div class="eyebrow">A little winter magic · 2026</div>
-  <div class="greeting">
-    <div>阿熙圣诞快乐</div>
-    <div class="signature">@孙跃琦</div>
-  </div>
+  <div class="greeting" id="greeting" aria-live="polite">圣诞快乐</div>
   <div class="caption">
     <h1>圣诞快乐</h1>
     <p class="subtitle">星光汇聚 · 温暖如初</p>
   </div>
   <button class="replay" id="replay" type="button">↻　重新凝聚</button>
+  <div class="name-overlay" id="name-overlay">
+    <form class="name-card" id="name-form" role="dialog" aria-modal="true" aria-labelledby="name-title">
+      <p class="name-kicker">A CHRISTMAS WISH</p>
+      <h2 class="name-title" id="name-title">把祝福送给特别的你</h2>
+      <p class="name-hint" id="name-hint">输入名字，点亮专属于你的圣诞祝福。</p>
+      <input class="name-input" id="guest-name" name="name" type="text" maxlength="20" autocomplete="name" placeholder="输入你的名字" aria-describedby="name-hint name-error" autofocus>
+      <button class="name-submit" type="submit">开启圣诞奇境</button>
+      <p class="name-error" id="name-error" aria-live="polite" hidden>请先输入名字哦。</p>
+    </form>
+  </div>
   <script>
     (() => {
       const canvas = document.querySelector("#scene");
       const ctx = canvas.getContext("2d");
       const codeRoll = document.querySelector("#code-roll");
+      const nameOverlay = document.querySelector("#name-overlay");
+      const nameInput = document.querySelector("#guest-name");
+      const nameError = document.querySelector("#name-error");
+      const greeting = document.querySelector("#greeting");
       const codeLines = [
         '<span class="kw">const</span> winter = <span class="str">"December"</span>;',
         '<span class="kw">const</span> wish = <span class="str">"peace &amp; joy"</span>;',
@@ -436,6 +511,22 @@
         requestAnimationFrame(frame);
       }
 
+      document.querySelector("#name-form").addEventListener("submit", event => {
+        event.preventDefault();
+        const name = nameInput.value.trim();
+        if (!name) {
+          nameError.hidden = false;
+          nameInput.focus();
+          return;
+        }
+        nameError.hidden = true;
+        greeting.textContent = `${name}圣诞快乐`;
+        startTime = performance.now();
+        nameOverlay.setAttribute("aria-hidden", "true");
+        nameOverlay.classList.add("is-hidden");
+        window.setTimeout(() => { nameOverlay.hidden = true; }, 420);
+      });
+      nameInput.addEventListener("input", () => { nameError.hidden = true; });
       document.querySelector("#replay").addEventListener("click", () => { startTime = performance.now(); });
       window.addEventListener("resize", resize);
       resize();
