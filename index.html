@@ -16,21 +16,20 @@
     body {
       color: #f3eaff;
       background:
-        radial-gradient(ellipse at 68% 48%, #2b2042 0%, #17182b 36%, #0b101d 72%, #050811 100%);
+        radial-gradient(ellipse at 50% 48%, #2b2042 0%, #17182b 36%, #0b101d 72%, #050811 100%);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
     .code-panel {
       position: fixed;
       z-index: 2;
-      top: 50%;
-      left: clamp(16px, 3vw, 48px);
-      width: clamp(160px, 17vw, 235px);
-      height: min(70vh, 600px);
-      transform: translateY(-50%);
+      top: 20px;
+      left: 22px;
+      width: clamp(150px, 15vw, 190px);
+      height: min(36vh, 300px);
       overflow: hidden;
-      background: linear-gradient(90deg, #07100d55 0%, #07100d26 72%, transparent 100%);
-      mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%);
+      opacity: .78;
+      mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
     }
     .panel-head {
       position: absolute;
@@ -39,44 +38,44 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      height: 43px;
-      padding: 0 14px;
-      color: #8f9e91;
-      font: 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: .08em;
+      height: 24px;
+      padding: 0 2px;
+      color: #78857b;
+      font: 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .06em;
     }
-    .led { width: 6px; height: 6px; border-radius: 50%; background: #9e966d; box-shadow: 0 0 9px #b5a56a88; }
-    .head-label { margin-left: auto; color: #748176; }
+    .led { width: 4px; height: 4px; border-radius: 50%; background: #837c9a; box-shadow: 0 0 7px #a18bc788; }
+    .head-label { margin-left: auto; color: #657168; }
     .code-window {
       position: absolute;
-      inset: 43px 0 0;
+      inset: 24px 0 0;
       overflow: hidden;
-      padding: 13px 10px 0 0;
+      padding: 5px 0 0;
       mask-image: linear-gradient(transparent, #000 8%, #000 84%, transparent);
-      text-shadow: 0 0 12px #c5d3c51c;
+      text-shadow: 0 0 10px #c5d3c514;
     }
     .code-roll { animation: code-scroll 31s linear infinite; }
     .code-block { padding-bottom: 22px; }
     .line {
       display: flex;
-      min-height: 23px;
+      min-height: 18px;
       white-space: pre;
-      color: #9ca99e;
-      font: 10px/23px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #849188;
+      font: 8px/18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    .ln { flex: 0 0 33px; padding-right: 10px; color: #637267; text-align: right; user-select: none; }
-    .kw { color: #b9a8c0; }
-    .fn { color: #cabb8d; }
-    .str { color: #a6b99b; }
-    .num { color: #c5a487; }
-    .cm { color: #718176; }
+    .ln { flex: 0 0 25px; padding-right: 7px; color: #56645c; text-align: right; user-select: none; }
+    .kw { color: #a198ad; }
+    .fn { color: #aaa28e; }
+    .str { color: #8d9f89; }
+    .num { color: #aa9282; }
+    .cm { color: #64736a; }
     .cursor { display: inline-block; width: 5px; height: 11px; margin-left: 2px; vertical-align: -2px; background: #c7ae6d; opacity: .7; animation: blink 1s steps(2) infinite; }
     .eyebrow {
       position: fixed;
       z-index: 1;
       top: clamp(28px, 6vh, 66px);
-      left: 37%;
-      width: 60%;
+      left: 0;
+      width: 100%;
       text-align: center;
       color: #cbb8eb;
       font-size: 10px;
@@ -87,9 +86,9 @@
     .caption {
       position: fixed;
       z-index: 1;
-      left: 38%;
+      left: 0;
       bottom: max(28px, env(safe-area-inset-bottom));
-      width: 58%;
+      width: 100%;
       text-align: center;
       pointer-events: none;
       text-shadow: 0 0 24px #a77be255;
@@ -115,12 +114,12 @@
     @keyframes code-scroll { to { transform: translateY(-50%); } }
     @keyframes blink { to { visibility: hidden; } }
     @media (max-width: 700px) {
-      .code-panel { left: 8px; width: 116px; height: 50vh; }
-      .panel-head { padding: 0 8px; font-size: 8px; }
-      .line { font-size: 8px; }
-      .ln { flex-basis: 24px; padding-right: 6px; }
-      .eyebrow { left: 36%; width: 62%; font-size: 8px; letter-spacing: .22em; }
-      .caption { left: 39%; width: 57%; bottom: 76px; }
+      .code-panel { top: 12px; left: 12px; width: 138px; height: 27vh; }
+      .panel-head { font-size: 6px; }
+      .line { font-size: 7px; line-height: 16px; min-height: 16px; }
+      .ln { flex-basis: 22px; padding-right: 5px; }
+      .eyebrow { top: 26px; font-size: 8px; letter-spacing: .22em; }
+      .caption { bottom: 76px; }
       .subtitle { font-size: 8px; letter-spacing: .12em; }
       .replay { right: 14px; bottom: 20px; font-size: 9px; }
     }
@@ -130,7 +129,7 @@
   </style>
 </head>
 <body>
-  <canvas id="scene" aria-label="紫色粒子从地面旋转汇聚成圣诞树，背景飘落雪花"></canvas>
+  <canvas id="scene" aria-label="镜头追随紫色粒子旋转汇聚成圣诞树，随后在树顶爆开凝成三维粒子星星"></canvas>
   <aside class="code-panel" aria-label="流动的代码">
     <div class="panel-head"><span class="led"></span> WINTER / INIT <span class="head-label">LIVE BUILD</span></div>
     <div class="code-window"><div class="code-roll" id="code-roll"></div></div>
@@ -177,7 +176,14 @@
 
       const rand = (min, max) => min + Math.random() * (max - min);
       const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-      let width, height, dpr, centerX, topY, treeHeight, treeRadius, particles = [], snow = [], startTime = performance.now();
+      const smoothstep = (a, b, value) => {
+        const t = clamp((value - a) / (b - a), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const BUILD_DURATION = 12500;
+      const STAR_DURATION = 4500;
+      let width, height, dpr, centerX, topY, treeHeight, treeRadius, starRadius;
+      let particles = [], starParticles = [], snow = [], startTime = performance.now();
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -186,12 +192,12 @@
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        centerX = width * .68;
-        treeHeight = Math.min(height * .72, width * (width < 700 ? .95 : .64), 620);
-        treeRadius = treeHeight * (width < 700 ? .33 : .38);
-        topY = Math.max(70, (height - treeHeight) * .34);
+        centerX = width * .5;
+        treeHeight = Math.min(height * .84, width * (width < 700 ? .95 : .9), 820);
+        treeRadius = treeHeight * (width < 700 ? .33 : .37);
+        topY = Math.max(52, (height - treeHeight) * .26);
 
-        const count = Math.floor(clamp(width * height / 280, 1300, 2600));
+        const count = Math.floor(clamp(width * height / 220, 1700, 3200));
         particles = Array.from({ length: count }, () => {
           const t = Math.sqrt(Math.random());
           const angle = rand(0, Math.PI * 2);
@@ -208,7 +214,8 @@
             startY: rand(-15, 20),
             spin: rand(-1, 1),
             alpha: rand(.48, .98),
-            garland: false
+            garland: false,
+            ornament: false
           };
         });
         for (let i = 0; i < 420; i++) {
@@ -231,31 +238,43 @@
             });
           }
         }
+        starRadius = Math.max(28, treeRadius * .15);
+        starParticles = Array.from({ length: 420 }, () => {
+          const angle = rand(0, Math.PI * 2);
+          const sector = ((angle + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 5);
+          const vertex = Math.floor(sector);
+          const fraction = sector - vertex;
+          const radiusA = vertex % 2 ? starRadius * .43 : starRadius;
+          const radiusB = (vertex + 1) % 2 ? starRadius * .43 : starRadius;
+          const edge = radiusA + (radiusB - radiusA) * fraction;
+          const radius = Math.sqrt(Math.random()) * edge;
+          const burstAngle = rand(0, Math.PI * 2);
+          const burstElevation = rand(-Math.PI / 2, Math.PI / 2);
+          return {
+            x: Math.cos(angle) * radius,
+            y: Math.sin(angle) * radius,
+            z: rand(-starRadius * .38, starRadius * .38) * (1 - radius / edge * .3),
+            burstX: Math.cos(burstAngle) * Math.cos(burstElevation),
+            burstY: Math.sin(burstAngle) * Math.cos(burstElevation),
+            burstZ: Math.sin(burstElevation),
+            size: rand(.7, 1.8),
+            phase: rand(0, Math.PI * 2)
+          };
+        });
         snow = Array.from({ length: Math.floor(width * height / 4800) }, () => ({
           x: rand(0, width), y: rand(0, height), radius: rand(.5, 2.3),
           speed: rand(.3, 1.4), drift: rand(.3, 1.1), phase: rand(0, Math.PI * 2)
         }));
       }
 
-      function star(x, y, outer, inner, rotation) {
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const radius = i % 2 ? inner : outer;
-          const angle = rotation + i * Math.PI / 5;
-          const px = x + Math.cos(angle) * radius;
-          const py = y + Math.sin(angle) * radius;
-          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-        }
-        ctx.closePath();
-        ctx.fill();
-      }
-
       function frame(now) {
         const time = now * .001;
-        const progress = clamp((now - startTime) / 6200, 0, 1);
-        const ease = 1 - Math.pow(1 - progress, 3);
+        const elapsed = now - startTime;
+        const progress = clamp(elapsed / BUILD_DURATION, 0, 1);
+        const rise = smoothstep(0, 1, progress);
+        const starProgress = clamp((elapsed - BUILD_DURATION) / STAR_DURATION, 0, 1);
         const groundY = topY + treeHeight;
-        const spin = time * (.24 + (1 - ease) * 2.6);
+        const spin = elapsed * .001 * (.24 + (1 - rise) * 2.6);
         ctx.clearRect(0, 0, width, height);
 
         for (const flake of snow) {
@@ -268,32 +287,73 @@
           ctx.fill();
         }
 
+        const traceT = 1 - rise;
+        const traceY = topY + traceT * treeHeight;
+        const cameraFade = 1 - smoothstep(.76, 1, rise);
+        const cameraY = (traceY - height * .52) * cameraFade;
+        const burstPulse = Math.sin(Math.PI * clamp(starProgress / .68, 0, 1));
+        const shake = Math.sin(time * 86) * burstPulse * 2.5;
+        ctx.save();
+        ctx.translate(0, -cameraY + shake);
+        const zoom = 1 + .12 * cameraFade;
+        ctx.translate(centerX, height * .52);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-centerX, -height * .52);
+
         const aura = ctx.createRadialGradient(centerX, topY + treeHeight * .53, 2, centerX, topY + treeHeight * .53, treeRadius * 1.9);
-        aura.addColorStop(0, `rgba(139, 86, 204, ${.12 + ease * .11})`);
+        aura.addColorStop(0, `rgba(139, 86, 204, ${.12 + rise * .11})`);
         aura.addColorStop(1, "rgba(139, 86, 204, 0)");
         ctx.fillStyle = aura;
         ctx.fillRect(centerX - treeRadius * 2, topY, treeRadius * 4, treeHeight);
 
         const floorGlow = ctx.createRadialGradient(centerX, groundY + 10, 2, centerX, groundY + 10, treeRadius * 1.45);
-        floorGlow.addColorStop(0, `rgba(173, 112, 235, ${.2 + ease * .17})`);
+        floorGlow.addColorStop(0, `rgba(173, 112, 235, ${.2 + rise * .17})`);
         floorGlow.addColorStop(1, "rgba(173, 112, 235, 0)");
         ctx.fillStyle = floorGlow;
         ctx.fillRect(centerX - treeRadius * 1.5, groundY - 5, treeRadius * 3, 60);
 
         ctx.globalCompositeOperation = "lighter";
+        const traceStart = Math.max(0, rise - .19);
+        ctx.beginPath();
+        for (let i = 0; i <= 30; i++) {
+          const q = traceStart + (rise - traceStart) * i / 30;
+          const t = 1 - q;
+          const angle = q * Math.PI * 16;
+          const radius = treeRadius * t * .96;
+          const x = centerX + Math.cos(angle) * radius;
+          const y = topY + t * treeHeight;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.strokeStyle = `rgba(238, 216, 255, ${.38 + rise * .48})`;
+        ctx.lineWidth = 1.5;
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = "#d4a0ff";
+        ctx.stroke();
+        const traceAngle = rise * Math.PI * 16;
+        const traceRadius = treeRadius * traceT * .96;
+        const traceX = centerX + Math.cos(traceAngle) * traceRadius;
+        ctx.beginPath();
+        ctx.arc(traceX, traceY, 2.5 + Math.sin(time * 16) * .8, 0, Math.PI * 2);
+        ctx.fillStyle = "#fff4ff";
+        ctx.shadowBlur = 24;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
         for (const p of particles) {
           const angle = p.angle + spin * p.spin;
           const targetX = Math.cos(angle) * p.radius;
           const depth = Math.sin(angle) * p.radius;
           const perspective = .83 + (depth / (treeRadius * 2)) * .27;
           const targetY = topY + p.t * treeHeight - depth * .07;
-          const spiral = (1 - ease) * treeRadius * .8;
-          const x = centerX + (p.startX + (targetX - p.startX) * ease) * perspective
-            + Math.sin(time * 2.8 + p.phase + (1 - ease) * 7) * spiral;
-          const y = groundY + p.startY + (targetY - groundY - p.startY) * ease
-            - Math.sin(progress * Math.PI) * treeHeight * .055;
+          const localProgress = clamp((rise - (1 - p.t) * .38) / .62, 0, 1);
+          const localEase = 1 - Math.pow(1 - localProgress, 3);
+          const spiral = (1 - localEase) * treeRadius * .8;
+          const x = centerX + (p.startX + (targetX - p.startX) * localEase) * perspective
+            + Math.sin(time * 2.8 + p.phase + (1 - localEase) * 7) * spiral;
+          const y = groundY + p.startY + (targetY - groundY - p.startY) * localEase
+            - Math.sin(localEase * Math.PI) * treeHeight * .055;
           const twinkle = .62 + .38 * Math.sin(time * p.speed + p.phase);
-          const alpha = p.alpha * twinkle * (.52 + ease * .48);
+          const alpha = p.alpha * twinkle * (.28 + localEase * .72);
           const size = p.size * perspective * (p.garland ? 1.15 : 1);
           if (p.ornament) {
             ctx.fillStyle = `rgba(245, 222, 255, ${alpha})`;
@@ -311,21 +371,45 @@
           ctx.arc(x, y, size, 0, Math.PI * 2);
           ctx.fill();
         }
+
+        const starBuild = smoothstep(.27, .79, starProgress);
+        const starVisibility = smoothstep(.03, .13, starProgress);
+        const burstRadius = Math.sin(Math.PI * Math.min(starProgress / .68, 1)) * treeRadius * .7;
+        const starX = centerX;
+        const starY = topY - 18;
+        const starSpin = time * .82;
+        for (const p of starParticles) {
+          const rotatedX = p.x * Math.cos(starSpin) + p.z * Math.sin(starSpin);
+          const rotatedZ = -p.x * Math.sin(starSpin) + p.z * Math.cos(starSpin);
+          const perspective = 1 + rotatedZ / (starRadius * 4);
+          const x = starX + p.burstX * burstRadius * (1 - starBuild) + rotatedX * perspective * starBuild;
+          const y = starY + p.burstY * burstRadius * (1 - starBuild) + p.y * perspective * starBuild;
+          const twinkle = .72 + .28 * Math.sin(time * 3 + p.phase);
+          ctx.fillStyle = `rgba(246, 228, 255, ${starVisibility * (.3 + starBuild * .7) * twinkle})`;
+          ctx.shadowBlur = 8 + starBuild * 12;
+          ctx.shadowColor = "#d9a8ff";
+          ctx.beginPath();
+          ctx.arc(x, y, p.size * (1 + starBuild * .45) * perspective, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.shadowBlur = 0;
 
-        const starY = topY - 14;
-        ctx.shadowBlur = 32 + Math.sin(time * 2) * 10;
-        ctx.shadowColor = "#d5a0ff";
-        ctx.fillStyle = "#f4e3ff";
-        star(centerX, starY, 17 + Math.sin(time * 2) * 1.8, 7, -Math.PI / 2);
-        ctx.shadowBlur = 0;
+        if (starProgress > 0 && starProgress < .34) {
+          const flash = 1 - starProgress / .34;
+          const glow = ctx.createRadialGradient(starX, starY, 1, starX, starY, starRadius * (1 + starProgress * 5));
+          glow.addColorStop(0, `rgba(255, 246, 255, ${flash * .8})`);
+          glow.addColorStop(1, "rgba(219, 167, 255, 0)");
+          ctx.fillStyle = glow;
+          ctx.fillRect(starX - treeRadius, starY - treeRadius, treeRadius * 2, treeRadius * 2);
+        }
 
         ctx.globalCompositeOperation = "source-over";
         ctx.fillStyle = "#70558c";
         ctx.shadowBlur = 18;
         ctx.shadowColor = "#b68ae588";
-        ctx.fillRect(centerX - 9, groundY - 2, 18, 30);
+        ctx.fillRect(centerX - 10, groundY - 2, 20, 34);
         ctx.shadowBlur = 0;
+        ctx.restore();
         requestAnimationFrame(frame);
       }
 
