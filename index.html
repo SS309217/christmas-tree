@@ -29,11 +29,8 @@
       height: min(66vh, 570px);
       transform: translateY(-50%);
       overflow: hidden;
-      border: 1px solid #d5bd7530;
-      border-radius: 12px;
-      background: linear-gradient(145deg, #081410d9, #07100edb);
-      box-shadow: 0 18px 70px #0008, inset 0 1px #ffffff0b;
-      backdrop-filter: blur(12px);
+      background: linear-gradient(90deg, #07100d55 0%, #07100d26 72%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0%, #000 76%, transparent 100%);
     }
     .panel-head {
       position: absolute;
@@ -44,20 +41,19 @@
       gap: 7px;
       height: 43px;
       padding: 0 14px;
-      border-bottom: 1px solid #d5bd751c;
-      background: #0a1714ed;
-      color: #a9b8ad;
-      font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #8f9e91;
+      font: 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
       letter-spacing: .08em;
     }
-    .led { width: 7px; height: 7px; border-radius: 50%; background: #e8c66d; box-shadow: 0 0 12px #e8c66d; }
-    .head-label { margin-left: auto; color: #74867a; }
+    .led { width: 6px; height: 6px; border-radius: 50%; background: #9e966d; box-shadow: 0 0 9px #b5a56a88; }
+    .head-label { margin-left: auto; color: #748176; }
     .code-window {
       position: absolute;
       inset: 43px 0 0;
       overflow: hidden;
       padding: 13px 10px 0 0;
       mask-image: linear-gradient(transparent, #000 8%, #000 84%, transparent);
+      text-shadow: 0 0 12px #c5d3c51c;
     }
     .code-roll { animation: code-scroll 31s linear infinite; }
     .code-block { padding-bottom: 22px; }
@@ -65,16 +61,16 @@
       display: flex;
       min-height: 23px;
       white-space: pre;
-      color: #b7c7bc;
+      color: #9ca99e;
       font: 10px/23px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    .ln { flex: 0 0 33px; padding-right: 10px; color: #53675c; text-align: right; user-select: none; }
-    .kw { color: #d6a5e8; }
-    .fn { color: #f1d27b; }
-    .str { color: #a8d69c; }
-    .num { color: #e8aa73; }
-    .cm { color: #70877a; }
-    .cursor { display: inline-block; width: 6px; height: 12px; margin-left: 2px; vertical-align: -2px; background: #e8ce83; animation: blink 1s steps(2) infinite; }
+    .ln { flex: 0 0 33px; padding-right: 10px; color: #637267; text-align: right; user-select: none; }
+    .kw { color: #b9a8c0; }
+    .fn { color: #cabb8d; }
+    .str { color: #a6b99b; }
+    .num { color: #c5a487; }
+    .cm { color: #718176; }
+    .cursor { display: inline-block; width: 5px; height: 11px; margin-left: 2px; vertical-align: -2px; background: #c7ae6d; opacity: .7; animation: blink 1s steps(2) infinite; }
     .eyebrow {
       position: fixed;
       z-index: 1;
