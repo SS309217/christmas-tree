@@ -3,45 +3,185 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>粒子圣诞树</title>
+  <meta name="theme-color" content="#06110f">
+  <title>冬日造物 · 粒子圣诞树</title>
   <style>
+    :root {
+      color-scheme: dark;
+      --gold: #f7d98b;
+      --muted: #a9b8ad;
+    }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
     body {
-      display: grid;
-      place-items: center;
-      color: #fff8df;
-      background: radial-gradient(ellipse at 50% 42%, #12352d 0%, #071b20 48%, #030b13 100%);
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff7e2;
+      background:
+        radial-gradient(ellipse at 68% 48%, #193c31 0%, #0b211d 35%, #06120f 72%, #030908 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+    .code-panel {
+      position: fixed;
+      z-index: 2;
+      top: 50%;
+      left: clamp(16px, 4vw, 64px);
+      width: clamp(220px, 24vw, 310px);
+      height: min(66vh, 570px);
+      transform: translateY(-50%);
+      overflow: hidden;
+      border: 1px solid #d5bd7530;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #081410d9, #07100edb);
+      box-shadow: 0 18px 70px #0008, inset 0 1px #ffffff0b;
+      backdrop-filter: blur(12px);
+    }
+    .panel-head {
+      position: absolute;
+      z-index: 1;
+      inset: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 43px;
+      padding: 0 14px;
+      border-bottom: 1px solid #d5bd751c;
+      background: #0a1714ed;
+      color: #a9b8ad;
+      font: 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .08em;
+    }
+    .led { width: 7px; height: 7px; border-radius: 50%; background: #e8c66d; box-shadow: 0 0 12px #e8c66d; }
+    .head-label { margin-left: auto; color: #74867a; }
+    .code-window {
+      position: absolute;
+      inset: 43px 0 0;
+      overflow: hidden;
+      padding: 13px 10px 0 0;
+      mask-image: linear-gradient(transparent, #000 8%, #000 84%, transparent);
+    }
+    .code-roll { animation: code-scroll 31s linear infinite; }
+    .code-block { padding-bottom: 22px; }
+    .line {
+      display: flex;
+      min-height: 23px;
+      white-space: pre;
+      color: #b7c7bc;
+      font: 10px/23px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .ln { flex: 0 0 33px; padding-right: 10px; color: #53675c; text-align: right; user-select: none; }
+    .kw { color: #d6a5e8; }
+    .fn { color: #f1d27b; }
+    .str { color: #a8d69c; }
+    .num { color: #e8aa73; }
+    .cm { color: #70877a; }
+    .cursor { display: inline-block; width: 6px; height: 12px; margin-left: 2px; vertical-align: -2px; background: #e8ce83; animation: blink 1s steps(2) infinite; }
+    .eyebrow {
+      position: fixed;
+      z-index: 1;
+      top: clamp(28px, 6vh, 66px);
+      left: 37%;
+      width: 60%;
+      text-align: center;
+      color: #ddc982;
+      font-size: 10px;
+      letter-spacing: .38em;
+      text-transform: uppercase;
+      text-shadow: 0 0 22px #e5c76d55;
+    }
     .caption {
       position: fixed;
       z-index: 1;
+      left: 38%;
       bottom: max(28px, env(safe-area-inset-bottom));
-      left: 0;
-      width: 100%;
+      width: 58%;
       text-align: center;
       pointer-events: none;
-      text-shadow: 0 0 18px #f7c75c88;
+      text-shadow: 0 0 24px #d6ad4d45;
     }
-    h1 { margin: 0; font-size: clamp(22px, 4vw, 34px); font-weight: 500; letter-spacing: .22em; }
-    p { margin: 9px 0 0; color: #c7d7cc; font-size: 13px; letter-spacing: .08em; }
+    h1 { margin: 0; font-family: Georgia, "Noto Serif", serif; font-size: clamp(25px, 4vw, 43px); font-weight: 400; letter-spacing: .2em; }
+    .subtitle { margin: 10px 0 0; color: #b5c3b6; font-size: 10px; letter-spacing: .26em; }
+    .replay {
+      position: fixed;
+      z-index: 3;
+      right: clamp(16px, 4vw, 52px);
+      bottom: 30px;
+      padding: 9px 14px;
+      border: 1px solid #ddc9825c;
+      border-radius: 999px;
+      color: #e9d99f;
+      background: #0a1714a8;
+      font: 10px/1 ui-sans-serif, system-ui, sans-serif;
+      letter-spacing: .08em;
+      cursor: pointer;
+      transition: background .2s, box-shadow .2s;
+    }
+    .replay:hover { background: #24352a; box-shadow: 0 0 20px #e7c96d35; }
+    @keyframes code-scroll { to { transform: translateY(-50%); } }
+    @keyframes blink { to { visibility: hidden; } }
+    @media (max-width: 700px) {
+      .code-panel { left: 12px; width: 145px; height: 52vh; }
+      .panel-head { padding: 0 8px; font-size: 8px; }
+      .line { font-size: 8px; }
+      .ln { flex-basis: 24px; padding-right: 6px; }
+      .eyebrow { left: 36%; width: 62%; font-size: 8px; letter-spacing: .22em; }
+      .caption { left: 39%; width: 57%; bottom: 76px; }
+      .subtitle { font-size: 8px; letter-spacing: .12em; }
+      .replay { right: 14px; bottom: 20px; font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .code-roll, .cursor { animation-duration: 90s; }
+    }
   </style>
 </head>
 <body>
-  <canvas id="scene" aria-label="闪烁粒子组成的圣诞树"></canvas>
+  <canvas id="scene" aria-label="金色粒子从地面旋转汇聚成圣诞树，背景飘落雪花"></canvas>
+  <aside class="code-panel" aria-label="流动的代码">
+    <div class="panel-head"><span class="led"></span> WINTER / INIT <span class="head-label">LIVE BUILD</span></div>
+    <div class="code-window"><div class="code-roll" id="code-roll"></div></div>
+  </aside>
+  <div class="eyebrow">A little winter magic · 2026</div>
   <div class="caption">
     <h1>圣诞快乐</h1>
-    <p>移动鼠标或触摸屏幕，让星光为你闪耀</p>
+    <p class="subtitle">星光汇聚 · 温暖如初</p>
   </div>
+  <button class="replay" id="replay" type="button">↻　重新凝聚</button>
   <script>
     (() => {
       const canvas = document.querySelector("#scene");
       const ctx = canvas.getContext("2d");
-      const pointer = { x: -1000, y: -1000 };
-      let width, height, dpr, particles = [], snow = [], ornaments = [];
+      const codeRoll = document.querySelector("#code-roll");
+      const codeLines = [
+        '<span class="kw">const</span> winter = <span class="str">"December"</span>;',
+        '<span class="kw">const</span> wish = <span class="str">"peace &amp; joy"</span>;',
+        '<span class="cm">// gather stardust</span>',
+        '<span class="kw">for</span> (<span class="kw">const</span> spark <span class="kw">of</span> sky) {',
+        '  spark.<span class="fn">spiral</span>({ speed: <span class="num">0.8</span> });',
+        '  spark.<span class="fn">glow</span>(<span class="str">"#f7d98b"</span>);',
+        '}',
+        '<span class="kw">await</span> tree.<span class="fn">emerge</span>({',
+        '  from: <span class="str">"the ground"</span>,',
+        '  shape: <span class="str">"evergreen"</span>,',
+        '  light: <span class="str">"gold"</span>',
+        '});',
+        '<span class="cm">// let it snow...</span>',
+        'snow.<span class="fn">drift</span>({ count: <span class="num">180</span> });',
+        'lights.<span class="fn">twinkle</span>(<span class="str">"forever"</span>);',
+        '<span class="kw">return</span> <span class="str">"Merry Christmas"</span>;',
+        '',
+        '<span class="cm">// a little wonder,</span>',
+        '<span class="cm">// made of a thousand lights</span>',
+        'scene.<span class="fn">render</span>(<span class="num">60</span>);',
+        '<span class="kw">const</span> joy = <span class="num">Infinity</span>;',
+        'wish.<span class="fn">send</span>(<span class="str">"to everyone"</span>);'
+      ];
+      const block = () => `<div class="code-block">${codeLines.map((line, i) =>
+        `<div class="line"><span class="ln">${String(i + 1).padStart(2, "0")}</span><span>${line}<span class="cursor"></span></span></div>`
+      ).join("")}</div>`;
+      codeRoll.innerHTML = block() + block();
+
       const rand = (min, max) => min + Math.random() * (max - min);
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      let width, height, dpr, centerX, topY, treeHeight, treeRadius, particles = [], snow = [], startTime = performance.now();
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -50,49 +190,53 @@
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        centerX = width * (width < 700 ? .66 : .66);
+        treeHeight = Math.min(height * .59, width * .48, 480);
+        treeRadius = treeHeight * .36;
+        topY = Math.max(70, (height - treeHeight) * .44);
 
-        const scale = Math.min(width / 600, height / 680, 1);
-        const treeHeight = Math.min(height * .67, 490 * scale);
-        const treeWidth = treeHeight * .74;
-        const cx = width / 2;
-        const top = (height - treeHeight) / 2 - 12;
-        const count = Math.floor(Math.min(1600, Math.max(460, width * height / 700)));
+        const count = Math.floor(clamp(width * height / 360, 850, 1900));
         particles = Array.from({ length: count }, () => {
           const t = Math.sqrt(Math.random());
           const angle = rand(0, Math.PI * 2);
-          const radius = t * (treeWidth / 2) * (1 - t * .18);
+          const radius = treeRadius * t * (1 - t * .08);
+          const yRatio = Math.pow(Math.random(), .82);
           return {
-            x: cx + Math.cos(angle) * radius,
-            y: top + t * treeHeight,
-            z: Math.sin(angle) * radius,
-            size: rand(.65, 2.2),
+            t: yRatio,
+            angle,
+            radius: radius * yRatio,
+            size: rand(.65, 1.9),
             phase: rand(0, Math.PI * 2),
-            speed: rand(.7, 2),
-            hue: Math.random() < .12 ? rand(35, 54) : rand(105, 154),
-            alpha: rand(.35, .95)
+            speed: rand(.7, 2.3),
+            startX: rand(-treeRadius * 1.5, treeRadius * 1.5),
+            startY: rand(-15, 20),
+            spin: rand(-1, 1),
+            alpha: rand(.48, .98),
+            garland: false
           };
         });
-        ornaments = [];
-        for (let row = 0; row < 7; row++) {
-          const t = .16 + row * .105;
-          const radius = (treeWidth / 2) * t * (1 - t * .18) * .88;
-          for (let i = 0; i < 3; i++) {
-            const a = i * Math.PI * 2 / 3 + row * .63;
-            ornaments.push({ x: cx + Math.cos(a) * radius, y: top + treeHeight * t, r: rand(3, 5), phase: rand(0, 6) });
-          }
+        for (let i = 0; i < 300; i++) {
+          const t = .08 + (i / 299) * .9;
+          const angle = t * Math.PI * 13;
+          particles.push({
+            t, angle, radius: treeRadius * t * .92, size: rand(1.1, 2.2),
+            phase: rand(0, 6), speed: rand(1, 2.5), startX: rand(-treeRadius * 1.6, treeRadius * 1.6),
+            startY: rand(-12, 14), spin: 1, alpha: rand(.75, 1), garland: true
+          });
         }
-        snow = Array.from({ length: Math.floor(width * height / 9500) }, () => ({
-          x: rand(0, width), y: rand(0, height), r: rand(.5, 2), v: rand(.25, 1.1), sway: rand(.3, 1.2)
+        snow = Array.from({ length: Math.floor(width * height / 4800) }, () => ({
+          x: rand(0, width), y: rand(0, height), radius: rand(.5, 2.3),
+          speed: rand(.3, 1.4), drift: rand(.3, 1.1), phase: rand(0, Math.PI * 2)
         }));
       }
 
-      function drawStar(x, y, outer, inner, points, rotation) {
+      function star(x, y, outer, inner, rotation) {
         ctx.beginPath();
-        for (let i = 0; i < points * 2; i++) {
-          const r = i % 2 ? inner : outer;
-          const a = rotation + i * Math.PI / points;
-          const px = x + Math.cos(a) * r;
-          const py = y + Math.sin(a) * r;
+        for (let i = 0; i < 10; i++) {
+          const radius = i % 2 ? inner : outer;
+          const angle = rotation + i * Math.PI / 5;
+          const px = x + Math.cos(angle) * radius;
+          const py = y + Math.sin(angle) * radius;
           i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
         }
         ctx.closePath();
@@ -101,60 +245,72 @@
 
       function frame(now) {
         const time = now * .001;
+        const progress = clamp((now - startTime) / 6200, 0, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const groundY = topY + treeHeight;
+        const spin = time * (.24 + (1 - ease) * 2.6);
         ctx.clearRect(0, 0, width, height);
-        ctx.globalCompositeOperation = "lighter";
 
-        for (const p of particles) {
-          const shimmer = .52 + .48 * Math.sin(time * p.speed + p.phase);
-          const dx = pointer.x - p.x, dy = pointer.y - p.y;
-          const distance = Math.hypot(dx, dy);
-          const glow = distance < 95 ? (1 - distance / 95) * 2 : 0;
-          ctx.fillStyle = `hsla(${p.hue}, 83%, ${55 + shimmer * 24}%, ${p.alpha * shimmer})`;
+        for (const flake of snow) {
+          flake.y += flake.speed;
+          flake.x += Math.sin(time * .65 + flake.phase) * flake.drift * .3;
+          if (flake.y > height + 4) { flake.y = -4; flake.x = rand(0, width); }
+          ctx.fillStyle = `rgba(222, 239, 239, ${.25 + flake.radius * .2})`;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size + glow, 0, Math.PI * 2);
+          ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        for (const o of ornaments) {
-          const pulse = .65 + Math.sin(time * 2 + o.phase) * .3;
-          ctx.shadowBlur = 15;
-          ctx.shadowColor = "#ffb52e";
-          ctx.fillStyle = `rgba(255, ${105 + Math.round(pulse * 65)}, 65, ${pulse})`;
+        const floorGlow = ctx.createRadialGradient(centerX, groundY + 10, 2, centerX, groundY + 10, treeRadius * 1.45);
+        floorGlow.addColorStop(0, `rgba(249, 205, 103, ${.18 + ease * .15})`);
+        floorGlow.addColorStop(1, "rgba(249, 205, 103, 0)");
+        ctx.fillStyle = floorGlow;
+        ctx.fillRect(centerX - treeRadius * 1.5, groundY - 5, treeRadius * 3, 60);
+
+        ctx.globalCompositeOperation = "lighter";
+        for (const p of particles) {
+          const angle = p.angle + spin * p.spin;
+          const targetX = Math.cos(angle) * p.radius;
+          const depth = Math.sin(angle) * p.radius;
+          const perspective = .83 + (depth / (treeRadius * 2)) * .27;
+          const targetY = topY + p.t * treeHeight - depth * .07;
+          const spiral = (1 - ease) * treeRadius * .8;
+          const x = centerX + (p.startX + (targetX - p.startX) * ease) * perspective
+            + Math.sin(time * 2.8 + p.phase + (1 - ease) * 7) * spiral;
+          const y = groundY + p.startY + (targetY - groundY - p.startY) * ease
+            - Math.sin(progress * Math.PI) * treeHeight * .055;
+          const twinkle = .62 + .38 * Math.sin(time * p.speed + p.phase);
+          const alpha = p.alpha * twinkle * (.52 + ease * .48);
+          const size = p.size * perspective * (p.garland ? 1.15 : 1);
+          ctx.fillStyle = `rgba(255, ${Math.floor(190 + twinkle * 55)}, ${Math.floor(95 + twinkle * 105)}, ${alpha})`;
+          if (p.garland) {
+            ctx.shadowBlur = 9;
+            ctx.shadowColor = "#ffd76b";
+          }
           ctx.beginPath();
-          ctx.arc(o.x, o.y, o.r + pulse, 0, Math.PI * 2);
+          ctx.arc(x, y, size, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.shadowBlur = 0;
 
-        const centerX = width / 2;
-        const starY = Math.max(25, height * .16);
-        ctx.shadowBlur = 27;
-        ctx.shadowColor = "#ffe58a";
-        ctx.fillStyle = "#fff2ad";
-        drawStar(centerX, starY, 18 + Math.sin(time * 2) * 1.5, 8, 5, -Math.PI / 2);
+        const starY = topY - 14;
+        ctx.shadowBlur = 25 + Math.sin(time * 2) * 8;
+        ctx.shadowColor = "#ffe29a";
+        ctx.fillStyle = "#fff0bc";
+        star(centerX, starY, 13 + Math.sin(time * 2) * 1.4, 5.5, -Math.PI / 2);
         ctx.shadowBlur = 0;
 
         ctx.globalCompositeOperation = "source-over";
-        for (const flake of snow) {
-          flake.y += flake.v;
-          flake.x += Math.sin(time + flake.y * .01) * flake.sway * .25;
-          if (flake.y > height + 5) { flake.y = -5; flake.x = rand(0, width); }
-          ctx.fillStyle = "rgba(224, 242, 255, .72)";
-          ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        ctx.fillStyle = "#b98a43";
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = "#e7b65488";
+        ctx.fillRect(centerX - 8, groundY - 2, 16, 25);
+        ctx.shadowBlur = 0;
         requestAnimationFrame(frame);
       }
 
-      function movePointer(event) {
-        const point = event.touches ? event.touches[0] : event;
-        pointer.x = point.clientX;
-        pointer.y = point.clientY;
-      }
+      document.querySelector("#replay").addEventListener("click", () => { startTime = performance.now(); });
       window.addEventListener("resize", resize);
-      window.addEventListener("pointermove", movePointer, { passive: true });
-      window.addEventListener("pointerleave", () => { pointer.x = pointer.y = -1000; });
       resize();
       requestAnimationFrame(frame);
     })();
