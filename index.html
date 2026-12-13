@@ -25,10 +25,10 @@
       z-index: 2;
       top: 20px;
       left: 22px;
-      width: clamp(150px, 15vw, 190px);
-      height: min(36vh, 300px);
+      width: clamp(170px, 18vw, 220px);
+      height: min(40vh, 340px);
       overflow: hidden;
-      opacity: .78;
+      opacity: .84;
       mask-image: linear-gradient(180deg, #000 0%, #000 70%, transparent 100%);
     }
     .panel-head {
@@ -40,12 +40,12 @@
       gap: 7px;
       height: 24px;
       padding: 0 2px;
-      color: #78857b;
+      color: #8c78ad;
       font: 7px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
       letter-spacing: .06em;
     }
-    .led { width: 4px; height: 4px; border-radius: 50%; background: #837c9a; box-shadow: 0 0 7px #a18bc788; }
-    .head-label { margin-left: auto; color: #657168; }
+    .led { width: 4px; height: 4px; border-radius: 50%; background: #9171bd; box-shadow: 0 0 7px #a18bc788; }
+    .head-label { margin-left: auto; color: #73638e; }
     .code-window {
       position: absolute;
       inset: 24px 0 0;
@@ -60,16 +60,16 @@
       display: flex;
       min-height: 18px;
       white-space: pre;
-      color: #849188;
-      font: 8px/18px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #9584b2;
+      font: 9px/20px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-    .ln { flex: 0 0 25px; padding-right: 7px; color: #56645c; text-align: right; user-select: none; }
-    .kw { color: #a198ad; }
-    .fn { color: #aaa28e; }
-    .str { color: #8d9f89; }
-    .num { color: #aa9282; }
-    .cm { color: #64736a; }
-    .cursor { display: inline-block; width: 5px; height: 11px; margin-left: 2px; vertical-align: -2px; background: #c7ae6d; opacity: .7; animation: blink 1s steps(2) infinite; }
+    .ln { flex: 0 0 25px; padding-right: 7px; color: #625477; text-align: right; user-select: none; }
+    .kw { color: #b198d1; }
+    .fn { color: #a58acb; }
+    .str { color: #927db4; }
+    .num { color: #aa82d2; }
+    .cm { color: #6e6085; }
+    .cursor { display: inline-block; width: 5px; height: 11px; margin-left: 2px; vertical-align: -2px; background: #a784d2; opacity: .7; animation: blink 1s steps(2) infinite; }
     .eyebrow {
       position: fixed;
       z-index: 1;
@@ -114,9 +114,9 @@
     @keyframes code-scroll { to { transform: translateY(-50%); } }
     @keyframes blink { to { visibility: hidden; } }
     @media (max-width: 700px) {
-      .code-panel { top: 12px; left: 12px; width: 138px; height: 27vh; }
+      .code-panel { top: 12px; left: 12px; width: 148px; height: 30vh; }
       .panel-head { font-size: 6px; }
-      .line { font-size: 7px; line-height: 16px; min-height: 16px; }
+      .line { font-size: 8px; line-height: 18px; min-height: 18px; }
       .ln { flex-basis: 22px; padding-right: 5px; }
       .eyebrow { top: 26px; font-size: 8px; letter-spacing: .22em; }
       .caption { bottom: 76px; }
@@ -193,11 +193,11 @@
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         centerX = width * .5;
-        treeHeight = Math.min(height * .84, width * (width < 700 ? .95 : .9), 820);
-        treeRadius = treeHeight * (width < 700 ? .33 : .37);
+        treeHeight = Math.min(height * .88, width * .98, 900);
+        treeRadius = treeHeight * (width < 700 ? .38 : .4);
         topY = Math.max(52, (height - treeHeight) * .26);
 
-        const count = Math.floor(clamp(width * height / 220, 1700, 3200));
+        const count = Math.floor(clamp(width * height / 190, 2000, 4200));
         particles = Array.from({ length: count }, () => {
           const t = Math.sqrt(Math.random());
           const angle = rand(0, Math.PI * 2);
@@ -207,7 +207,7 @@
             t: yRatio,
             angle,
             radius: radius * yRatio,
-            size: rand(.65, 1.9),
+            size: rand(.8, 2.3),
             phase: rand(0, Math.PI * 2),
             speed: rand(.7, 2.3),
             startX: rand(-treeRadius * 1.5, treeRadius * 1.5),
@@ -218,8 +218,8 @@
             ornament: false
           };
         });
-        for (let i = 0; i < 420; i++) {
-          const t = .06 + (i / 419) * .91;
+        for (let i = 0; i < 620; i++) {
+          const t = .06 + (i / 619) * .91;
           const angle = t * Math.PI * 16;
           particles.push({
             t, angle, radius: treeRadius * t * .94, size: rand(1.1, 2.4),
@@ -314,21 +314,21 @@
 
         ctx.globalCompositeOperation = "lighter";
         const traceStart = Math.max(0, rise - .19);
-        ctx.beginPath();
-        for (let i = 0; i <= 30; i++) {
-          const q = traceStart + (rise - traceStart) * i / 30;
+        for (let i = 0; i < 160 && rise > .005; i++) {
+          const q = traceStart + (rise - traceStart) * i / 159;
           const t = 1 - q;
           const angle = q * Math.PI * 16;
           const radius = treeRadius * t * .96;
           const x = centerX + Math.cos(angle) * radius;
           const y = topY + t * treeHeight;
-          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          const sparkle = .55 + .45 * Math.sin(time * 10 + i * .31);
+          ctx.fillStyle = `rgba(218, 183, 255, ${(i / 159) * (.28 + sparkle * .56)})`;
+          ctx.shadowBlur = 3 + sparkle * 5;
+          ctx.shadowColor = "#c891ff";
+          ctx.beginPath();
+          ctx.arc(x, y, .8 + sparkle * .65, 0, Math.PI * 2);
+          ctx.fill();
         }
-        ctx.strokeStyle = `rgba(238, 216, 255, ${.38 + rise * .48})`;
-        ctx.lineWidth = 1.5;
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = "#d4a0ff";
-        ctx.stroke();
         const traceAngle = rise * Math.PI * 16;
         const traceRadius = treeRadius * traceT * .96;
         const traceX = centerX + Math.cos(traceAngle) * traceRadius;
