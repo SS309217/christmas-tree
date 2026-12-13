@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>粒子圣诞树</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      display: grid;
+      place-items: center;
+      color: #fff8df;
+      background: radial-gradient(ellipse at 50% 42%, #12352d 0%, #071b20 48%, #030b13 100%);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+    .caption {
+      position: fixed;
+      z-index: 1;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      left: 0;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 0 18px #f7c75c88;
+    }
+    h1 { margin: 0; font-size: clamp(22px, 4vw, 34px); font-weight: 500; letter-spacing: .22em; }
+    p { margin: 9px 0 0; color: #c7d7cc; font-size: 13px; letter-spacing: .08em; }
+  </style>
+</head>
+<body>
+  <canvas id="scene" aria-label="闪烁粒子组成的圣诞树"></canvas>
+  <div class="caption">
+    <h1>圣诞快乐</h1>
+    <p>移动鼠标或触摸屏幕，让星光为你闪耀</p>
+  </div>
+  <script>
+    (() => {
+      const canvas = document.querySelector("#scene");
+      const ctx = canvas.getContext("2d");
+      const pointer = { x: -1000, y: -1000 };
+      let width, height, dpr, particles = [], snow = [], ornaments = [];
+      const rand = (min, max) => min + Math.random() * (max - min);
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const scale = Math.min(width / 600, height / 680, 1);
+        const treeHeight = Math.min(height * .67, 490 * scale);
+        const treeWidth = treeHeight * .74;
+        const cx = width / 2;
+        const top = (height - treeHeight) / 2 - 12;
+        const count = Math.floor(Math.min(1600, Math.max(460, width * height / 700)));
+        particles = Array.from({ length: count }, () => {
+          const t = Math.sqrt(Math.random());
+          const angle = rand(0, Math.PI * 2);
+          const radius = t * (treeWidth / 2) * (1 - t * .18);
+          return {
+            x: cx + Math.cos(angle) * radius,
+            y: top + t * treeHeight,
+            z: Math.sin(angle) * radius,
+            size: rand(.65, 2.2),
+            phase: rand(0, Math.PI * 2),
+            speed: rand(.7, 2),
+            hue: Math.random() < .12 ? rand(35, 54) : rand(105, 154),
+            alpha: rand(.35, .95)
+          };
+        });
+        ornaments = [];
+        for (let row = 0; row < 7; row++) {
+          const t = .16 + row * .105;
+          const radius = (treeWidth / 2) * t * (1 - t * .18) * .88;
+          for (let i = 0; i < 3; i++) {
+            const a = i * Math.PI * 2 / 3 + row * .63;
+            ornaments.push({ x: cx + Math.cos(a) * radius, y: top + treeHeight * t, r: rand(3, 5), phase: rand(0, 6) });
+          }
+        }
+        snow = Array.from({ length: Math.floor(width * height / 9500) }, () => ({
+          x: rand(0, width), y: rand(0, height), r: rand(.5, 2), v: rand(.25, 1.1), sway: rand(.3, 1.2)
+        }));
+      }
+
+      function drawStar(x, y, outer, inner, points, rotation) {
+        ctx.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const r = i % 2 ? inner : outer;
+          const a = rotation + i * Math.PI / points;
+          const px = x + Math.cos(a) * r;
+          const py = y + Math.sin(a) * r;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function frame(now) {
+        const time = now * .001;
+        ctx.clearRect(0, 0, width, height);
+        ctx.globalCompositeOperation = "lighter";
+
+        for (const p of particles) {
+          const shimmer = .52 + .48 * Math.sin(time * p.speed + p.phase);
+          const dx = pointer.x - p.x, dy = pointer.y - p.y;
+          const distance = Math.hypot(dx, dy);
+          const glow = distance < 95 ? (1 - distance / 95) * 2 : 0;
+          ctx.fillStyle = `hsla(${p.hue}, 83%, ${55 + shimmer * 24}%, ${p.alpha * shimmer})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size + glow, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const o of ornaments) {
+          const pulse = .65 + Math.sin(time * 2 + o.phase) * .3;
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = "#ffb52e";
+          ctx.fillStyle = `rgba(255, ${105 + Math.round(pulse * 65)}, 65, ${pulse})`;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y, o.r + pulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+
+        const centerX = width / 2;
+        const starY = Math.max(25, height * .16);
+        ctx.shadowBlur = 27;
+        ctx.shadowColor = "#ffe58a";
+        ctx.fillStyle = "#fff2ad";
+        drawStar(centerX, starY, 18 + Math.sin(time * 2) * 1.5, 8, 5, -Math.PI / 2);
+        ctx.shadowBlur = 0;
+
+        ctx.globalCompositeOperation = "source-over";
+        for (const flake of snow) {
+          flake.y += flake.v;
+          flake.x += Math.sin(time + flake.y * .01) * flake.sway * .25;
+          if (flake.y > height + 5) { flake.y = -5; flake.x = rand(0, width); }
+          ctx.fillStyle = "rgba(224, 242, 255, .72)";
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(frame);
+      }
+
+      function movePointer(event) {
+        const point = event.touches ? event.touches[0] : event;
+        pointer.x = point.clientX;
+        pointer.y = point.clientY;
+      }
+      window.addEventListener("resize", resize);
+      window.addEventListener("pointermove", movePointer, { passive: true });
+      window.addEventListener("pointerleave", () => { pointer.x = pointer.y = -1000; });
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
