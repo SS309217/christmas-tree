@@ -24,7 +24,7 @@
     .code-panel {
       position: fixed;
       z-index: 2;
-      top: 20px;
+      top: 74px;
       left: 22px;
       width: clamp(170px, 18vw, 220px);
       height: min(40vh, 340px);
@@ -94,6 +94,17 @@
       font: 400 clamp(27px, 3vw, 43px)/1.35 Georgia, "Noto Serif SC", serif;
       letter-spacing: .06em;
       text-shadow: 0 0 12px #f1c768aa, 0 0 34px #dcae4d66;
+      pointer-events: none;
+    }
+    .script-greeting {
+      position: fixed;
+      z-index: 2;
+      top: 23px;
+      left: 22px;
+      color: #e7c77f;
+      font: italic 400 clamp(23px, 3vw, 39px)/1.2 "Brush Script MT", "Segoe Script", "URW Chancery L", cursive;
+      letter-spacing: .025em;
+      text-shadow: 0 0 10px #e8c87999, 0 0 26px #dcae4d44;
       pointer-events: none;
     }
     .signature {
@@ -206,12 +217,13 @@
     @keyframes code-scroll { to { transform: translateY(-50%); } }
     @keyframes blink { to { visibility: hidden; } }
     @media (max-width: 700px) {
-      .code-panel { top: 12px; left: 12px; width: 148px; height: 30vh; }
+      .code-panel { top: 58px; left: 12px; width: 148px; height: 30vh; }
       .panel-head { font-size: 6px; }
       .line { font-size: 8px; line-height: 18px; min-height: 18px; }
       .ln { flex-basis: 22px; padding-right: 5px; }
       .eyebrow { top: 26px; font-size: 8px; letter-spacing: .22em; }
       .greeting { top: 37%; left: 12px; width: min(170px, 46vw); font-size: clamp(18px, 5vw, 24px); }
+      .script-greeting { top: 18px; left: 12px; font-size: clamp(20px, 5.5vw, 27px); }
       .signature { margin-top: 5px; font-size: 10px; }
       .caption { bottom: 76px; }
       .subtitle { font-size: 8px; letter-spacing: .12em; }
@@ -229,6 +241,7 @@
     <div class="code-window"><div class="code-roll" id="code-roll"></div></div>
   </aside>
   <div class="eyebrow">A little winter magic · 2026</div>
+  <div class="script-greeting">Merry Christmas</div>
   <div class="greeting" aria-live="polite">
     <div id="greeting-text">圣诞快乐</div>
     <div class="signature">@孙跃琦</div>
@@ -295,7 +308,7 @@
       const BUILD_DURATION = 12500;
       const STAR_DURATION = 4500;
       let width, height, dpr, centerX, topY, treeHeight, treeRadius, starRadius;
-      let particles = [], starParticles = [], stars = [], startTime = performance.now();
+      let particles = [], starParticles = [], stars = [], seaParticles = [], startTime = performance.now();
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 1.35);
@@ -305,7 +318,7 @@
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         centerX = width * .5;
-        treeHeight = Math.min(height * .88, width * .98, 900);
+        treeHeight = Math.min(height * .76, width * .94, 820);
         treeRadius = treeHeight * (width < 700 ? .38 : .4);
         topY = Math.max(52, (height - treeHeight) * .26);
 
@@ -351,6 +364,32 @@
             });
           }
         }
+        for (let row = 0; row < 11; row++) {
+          const t = .16 + row * .075;
+          const branchCount = 5;
+          for (let branch = 0; branch < branchCount; branch++) {
+            const baseAngle = branch * Math.PI * 2 / branchCount + row * .49;
+            for (let dot = 0; dot < 8; dot++) {
+              const along = (dot + .5) / 8;
+              particles.push({
+                t: t + along * .018,
+                angle: baseAngle + (along - .5) * .17,
+                radius: treeRadius * t * (.38 + along * .61),
+                size: rand(1.05, 1.8),
+                phase: rand(0, Math.PI * 2),
+                speed: rand(1, 2.4),
+                startX: rand(-treeRadius * 1.6, treeRadius * 1.6),
+                startY: rand(-12, 14),
+                cosAngle: Math.cos(baseAngle + (along - .5) * .17),
+                sinAngle: Math.sin(baseAngle + (along - .5) * .17),
+                alpha: rand(.58, .92),
+                branch: true,
+                ornament: false,
+                garland: false
+              });
+            }
+          }
+        }
         starRadius = Math.max(28, treeRadius * .15);
         starParticles = Array.from({ length: 260 }, () => {
           const angle = rand(0, Math.PI * 2);
@@ -377,6 +416,16 @@
         stars = Array.from({ length: Math.min(280, Math.floor(width * height / 4000)) }, () => ({
           x: rand(0, width), y: rand(0, height), radius: rand(.5, 2.3),
           speed: rand(.35, 1.6), drift: rand(.08, .42), phase: rand(0, Math.PI * 2),
+          tint: Math.random()
+        }));
+        const seaCount = Math.min(1250, Math.floor(width * Math.max(100, height * .2) / 18));
+        seaParticles = Array.from({ length: seaCount }, () => ({
+          x: rand(-20, width + 20),
+          baseY: rand(Math.max(topY + treeHeight + 20, height * .78), height + 12),
+          radius: rand(.55, 1.8),
+          phase: rand(0, Math.PI * 2),
+          frequency: rand(.012, .035),
+          speed: rand(.65, 1.55),
           tint: Math.random()
         }));
       }
@@ -434,13 +483,47 @@
         ctx.fillStyle = aura;
         ctx.fillRect(centerX - treeRadius * 2, topY, treeRadius * 4, treeHeight);
 
-        const floorGlow = ctx.createRadialGradient(centerX, groundY + 10, 2, centerX, groundY + 10, treeRadius * 1.45);
-        floorGlow.addColorStop(0, `rgba(173, 112, 235, ${.2 + rise * .17})`);
-        floorGlow.addColorStop(1, "rgba(173, 112, 235, 0)");
+        const floorGlow = ctx.createRadialGradient(centerX, groundY + 34, 2, centerX, groundY + 34, treeRadius * 1.8);
+        floorGlow.addColorStop(0, `rgba(150, 100, 222, ${.12 + rise * .12})`);
+        floorGlow.addColorStop(1, "rgba(150, 100, 222, 0)");
         ctx.fillStyle = floorGlow;
-        ctx.fillRect(centerX - treeRadius * 1.5, groundY - 5, treeRadius * 3, 60);
+        ctx.fillRect(0, groundY, width, height - groundY);
 
         ctx.globalCompositeOperation = "lighter";
+        for (const p of seaParticles) {
+          const wave = Math.sin(p.x * p.frequency + time * p.speed + p.phase) * 7
+            + Math.sin(p.x * p.frequency * .43 - time * p.speed * .7 + p.phase) * 4;
+          const y = p.baseY + wave;
+          const shimmer = .35 + .65 * (.5 + .5 * Math.sin(time * 2 + p.phase));
+          ctx.fillStyle = p.tint < .3
+            ? `rgba(202, 170, 255, ${shimmer * .58})`
+            : `rgba(137, 157, 237, ${shimmer * .48})`;
+          ctx.beginPath();
+          ctx.arc(p.x, y, p.radius * (.72 + shimmer * .6), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (let row = 0; row < 11; row++) {
+          const t = .16 + row * .075;
+          const localProgress = clamp((rise - (1 - t) * .38) / .62, 0, 1);
+          const localEase = 1 - Math.pow(1 - localProgress, 3);
+          for (let branch = 0; branch < 5; branch++) {
+            const angle = branch * Math.PI * 2 / 5 + row * .49 + spin;
+            const depth = Math.sin(angle);
+            const perspective = .83 + depth * .11;
+            const innerRadius = treeRadius * t * .38;
+            const outerRadius = treeRadius * t * .99;
+            const innerX = centerX + (Math.cos(angle) * innerRadius * localEase) * perspective;
+            const outerX = centerX + (Math.cos(angle) * outerRadius * localEase) * perspective;
+            const innerY = groundY + (topY + t * treeHeight - depth * innerRadius * .07 - groundY) * localEase;
+            const outerY = groundY + (topY + t * treeHeight - depth * outerRadius * .07 - groundY) * localEase;
+            ctx.beginPath();
+            ctx.moveTo(innerX, innerY);
+            ctx.lineTo(outerX, outerY);
+            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = `rgba(222, 190, 255, ${localEase * (.26 + .2 * Math.sin(time * 2 + row + branch))})`;
+            ctx.stroke();
+          }
+        }
         const traceStart = Math.max(0, rise - .19);
         ctx.shadowBlur = 0;
         for (let i = 0; i < 84 && rise > .005; i++) {
@@ -481,7 +564,10 @@
           const twinkle = .62 + .38 * Math.sin(time * p.speed + p.phase);
           const alpha = p.alpha * twinkle * (.28 + localEase * .72);
           const size = p.size * perspective * (p.garland ? 1.15 : 1);
-          if (p.ornament) {
+          if (p.branch) {
+            const glint = .65 + .35 * Math.sin(time * 3.2 + p.phase);
+            ctx.fillStyle = `rgba(233, 212, 255, ${alpha * glint})`;
+          } else if (p.ornament) {
             ctx.fillStyle = `rgba(245, 222, 255, ${alpha})`;
           } else if (p.garland) {
             ctx.fillStyle = `rgba(211, 165, 255, ${alpha})`;
@@ -506,7 +592,7 @@
           const x = starX + p.burstX * burstRadius * (1 - starBuild) + rotatedX * perspective * starBuild;
           const y = starY + p.burstY * burstRadius * (1 - starBuild) + p.y * perspective * starBuild;
           const twinkle = .72 + .28 * Math.sin(time * 3 + p.phase);
-          ctx.fillStyle = `rgba(246, 228, 255, ${starVisibility * (.3 + starBuild * .7) * twinkle})`;
+          ctx.fillStyle = `rgba(229, 207, 255, ${starVisibility * (.16 + starBuild * .5) * twinkle})`;
           ctx.shadowBlur = 0;
           ctx.beginPath();
           ctx.arc(x, y, p.size * (1 + starBuild * .45) * perspective, 0, Math.PI * 2);
@@ -524,11 +610,6 @@
         }
 
         ctx.globalCompositeOperation = "source-over";
-        ctx.fillStyle = "#70558c";
-        ctx.shadowBlur = 18;
-        ctx.shadowColor = "#b68ae588";
-        ctx.fillRect(centerX - 10, groundY - 2, 20, 34);
-        ctx.shadowBlur = 0;
         ctx.restore();
         requestAnimationFrame(frame);
       }
