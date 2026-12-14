@@ -16,8 +16,7 @@
     body {
       color: #f3eaff;
       background:
-        radial-gradient(ellipse at 68% 48%, #34265355 0%, transparent 38%),
-        radial-gradient(ellipse at 50% 48%, #201b3b 0%, #13182d 42%, #090f20 76%, #040713 100%);
+        radial-gradient(ellipse at 50% 52%, #102d54 0%, #0b1c39 34%, #071226 68%, #030813 100%);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
@@ -185,7 +184,6 @@
     .name-submit:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .name-error { margin: 9px 0 0; color: #e7a6bb; font-size: 11px; }
     .name-error[hidden] { display: none; }
-    }
     .caption {
       position: fixed;
       z-index: 1;
@@ -261,7 +259,7 @@
       <p class="name-error" id="name-error" aria-live="polite" hidden>请先输入名字哦。</p>
     </form>
   </div>
-  <script>
+  <script type="text/plain">
     (() => {
       const canvas = document.querySelector("#scene");
       const ctx = canvas.getContext("2d");
@@ -631,6 +629,248 @@
       });
       nameInput.addEventListener("input", () => { nameError.hidden = true; });
       document.querySelector("#replay").addEventListener("click", () => { startTime = performance.now(); });
+      window.addEventListener("resize", resize);
+      resize();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+  <script>
+    (() => {
+      const canvas = document.querySelector("#scene");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      const overlay = document.querySelector("#name-overlay");
+      const form = document.querySelector("#name-form");
+      const input = document.querySelector("#guest-name");
+      const error = document.querySelector("#name-error");
+      const greeting = document.querySelector("#greeting-text");
+      const rand = (min, max) => min + Math.random() * (max - min);
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      const ease = value => {
+        const t = clamp(value, 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const HEART_TIME = 3100;
+      const TREE_TIME = 10500;
+      let width, height, dpr, centerX, treeHeight, treeRadius, beganAt, heartDelay;
+      let heartStartX, heartStartY, heartSpin, tree, branches, ornaments, heart, snow, stars, ripples;
+
+      function resetJourney() {
+        beganAt = performance.now();
+        heartDelay = rand(500, 1400);
+        heartStartX = rand(width * .16, width * .84);
+        heartStartY = rand(height * .17, height * .74);
+        heartSpin = rand(-1, 1);
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        centerX = width * .5;
+        treeHeight = Math.min(height * .62, width * .7, 650);
+        treeRadius = Math.min(width * .34, treeHeight * .46);
+        tree = Array.from({ length: Math.floor(clamp(width * height / 420, 850, 1850)) }, () => {
+          const t = Math.sqrt(Math.random());
+          const angle = rand(0, Math.PI * 2);
+          return {
+            t: Math.pow(Math.random(), .87),
+            angle,
+            radius: treeRadius * t * (1 - t * .1),
+            size: rand(.8, 2),
+            phase: rand(0, Math.PI * 2),
+            speed: rand(.7, 2.1),
+            startX: rand(-treeRadius * 1.4, treeRadius * 1.4)
+          };
+        });
+        branches = [];
+        for (let row = 0; row < 12; row++) {
+          const t = .12 + row * .071;
+          for (let arm = 0; arm < 7; arm++) {
+            branches.push({ t, angle: arm * Math.PI * 2 / 7 + row * .51, length: rand(.58, .98), phase: rand(0, 6) });
+          }
+        }
+        ornaments = Array.from({ length: 48 }, () => ({
+          t: rand(.14, .97), angle: rand(0, Math.PI * 2), phase: rand(0, 6), size: rand(1.5, 3.2)
+        }));
+        heart = Array.from({ length: 460 }, () => {
+          const a = rand(0, Math.PI * 2), fill = Math.sqrt(Math.random());
+          return {
+            x: 16 * Math.pow(Math.sin(a), 3) * fill,
+            y: (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * fill,
+            z: rand(-3, 3),
+            size: rand(.8, 2),
+            phase: rand(0, 6)
+          };
+        });
+        snow = Array.from({ length: Math.min(180, Math.floor(width * height / 4700)) }, () => ({
+          x: rand(0, width), y: rand(-height, height), z: rand(.15, 1),
+          size: rand(.7, 2.4), fall: rand(.5, 2.2), drift: rand(-.5, .5)
+        }));
+        stars = Array.from({ length: Math.min(240, Math.floor(width * height / 4500)) }, () => ({
+          x: rand(0, width), y: rand(0, height), size: rand(.4, 1.7), phase: rand(0, 6), speed: rand(.3, 1.5)
+        }));
+        ripples = Array.from({ length: 5 }, (_, i) => i / 5);
+        resetJourney();
+      }
+
+      function drawHeart(time, progress) {
+        const approach = ease(progress * 1.8);
+        const fade = 1 - ease((progress - .55) / .45);
+        const x0 = heartStartX + (centerX - heartStartX) * approach;
+        const y0 = heartStartY + (height * .47 - heartStartY) * approach;
+        const size = Math.min(width, height) * .012 * fade;
+        const rx = time * .9 + .4, ry = time * (1.25 + heartSpin * .35) + .8, rz = time * .45;
+        const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
+        const cz = Math.cos(rz), sz = Math.sin(rz);
+        ctx.globalCompositeOperation = "lighter";
+        for (const p of heart) {
+          const y1 = p.y * cx - p.z * sx, z1 = p.y * sx + p.z * cx;
+          const x2 = p.x * cy + z1 * sy, z2 = -p.x * sy + z1 * cy;
+          const x3 = x2 * cz - y1 * sz, y3 = x2 * sz + y1 * cz;
+          const perspective = 1 + z2 * .012;
+          const glow = .72 + .28 * Math.sin(time * 3 + p.phase);
+          ctx.fillStyle = `rgba(255, ${Math.floor(37 + glow * 35)}, ${Math.floor(62 + glow * 48)}, ${glow * fade})`;
+          ctx.beginPath();
+          ctx.arc(x0 + x3 * size * perspective, y0 - y3 * size * perspective, p.size * perspective, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      function frame(now) {
+        const time = now * .001;
+        const journey = Math.max(0, now - beganAt - heartDelay);
+        const heartProgress = clamp(journey / HEART_TIME, 0, 1);
+        const treeProgress = clamp(Math.max(0, journey - HEART_TIME) / TREE_TIME, 0, 1);
+        const formed = ease(treeProgress);
+        const view = ease(treeProgress);
+        const elevation = .16 + view * .58;
+        const rootY = height * (.81 - view * .17);
+        const verticalScale = .69 - view * .14;
+        const spin = time * .18 * (1 - formed);
+        const cosSpin = Math.cos(spin), sinSpin = Math.sin(spin);
+        ctx.clearRect(0, 0, width, height);
+
+        for (const s of stars) {
+          const alpha = .3 + .7 * (.5 + .5 * Math.sin(time * s.speed + s.phase));
+          ctx.fillStyle = `rgba(196, 218, 255, ${alpha * .68})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (const p of snow) {
+          p.y += p.fall * (.4 + p.z);
+          p.x += p.drift + Math.sin(time * 1.3 + p.z * 7) * .25;
+          if (p.y > height + 5) { p.y = -5; p.x = rand(0, width); p.z = rand(.15, 1); }
+          if (p.x < -5) p.x = width + 4;
+          if (p.x > width + 5) p.x = -4;
+          const scale = .5 + p.z * .9;
+          ctx.fillStyle = `rgba(239, 248, 255, ${.35 + p.z * .52})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawHeart(time, heartProgress);
+
+        const rootX = centerX;
+        ctx.globalCompositeOperation = "lighter";
+        for (const phase of ripples) {
+          const t = (time * .17 + phase) % 1;
+          const r = 9 + t * treeRadius * 1.45;
+          ctx.beginPath();
+          ctx.ellipse(rootX, rootY, r, r * (.19 + Math.sin(elevation) * .25), 0, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(41, 151, 255, ${(1 - t) * (.16 + formed * .45)})`;
+          ctx.lineWidth = 1 + (1 - t);
+          ctx.stroke();
+        }
+        for (let i = 0; i < 180; i++) {
+          const a = i * 2.399 + time * .18;
+          const d = ((i * .618 + time * .11) % 1) * treeRadius * 1.55;
+          const r = d + Math.sin(d * .04 - time * 2) * 5;
+          const x = rootX + Math.cos(a) * r;
+          const y = rootY + Math.sin(a) * r * (.2 + Math.sin(elevation) * .25);
+          ctx.fillStyle = `rgba(65, 169, 255, ${.1 + (1 - d / (treeRadius * 1.55)) * .42})`;
+          ctx.beginPath();
+          ctx.arc(x, y, .65 + (1 - d / (treeRadius * 1.55)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const p of tree) {
+          const arrive = clamp((formed - (1 - p.t) * .35) / .65, 0, 1);
+          const settle = 1 - Math.pow(1 - arrive, 3);
+          const angle = p.angle + spin;
+          const x3 = Math.cos(angle) * p.radius;
+          const z3 = Math.sin(angle) * p.radius;
+          const targetX = rootX + x3;
+          const targetY = rootY - (1 - p.t) * treeHeight * verticalScale + z3 * Math.sin(elevation) * .42;
+          const x = rootX + (p.startX + (targetX - rootX - p.startX) * settle);
+          const y = rootY + (targetY - rootY) * settle + Math.sin(time * 2.4 + p.phase) * (1 - settle) * 12;
+          const twinkle = .66 + .34 * Math.sin(time * p.speed + p.phase);
+          ctx.fillStyle = `rgba(${55 + Math.floor(twinkle * 55)}, ${145 + Math.floor(twinkle * 70)}, 255, ${p.size > 1 ? .35 + settle * .58 : .3 + settle * .6})`;
+          ctx.beginPath();
+          ctx.arc(x, y, p.size * (.75 + twinkle * .35), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        for (const b of branches) {
+          const appear = ease((formed - (1 - b.t) * .35) / .22);
+          if (appear < .01) continue;
+          const a = b.angle + spin, z = Math.sin(a);
+          const inner = treeRadius * b.t * .18, outer = treeRadius * b.t * b.length;
+          const y = rootY - (1 - b.t) * treeHeight * verticalScale;
+          ctx.beginPath();
+          ctx.moveTo(rootX + Math.cos(a) * inner, y + z * inner * Math.sin(elevation) * .42);
+          ctx.lineTo(rootX + Math.cos(a) * outer, y + z * outer * Math.sin(elevation) * .42);
+          ctx.strokeStyle = `rgba(83, 183, 255, ${appear * (.35 + .25 * Math.sin(time * 3 + b.phase))})`;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+        for (const o of ornaments) {
+          const appear = ease((formed - (1 - o.t) * .35) / .2);
+          if (appear < .02) continue;
+          const a = o.angle + spin, r = treeRadius * o.t * .88;
+          const y = rootY - (1 - o.t) * treeHeight * verticalScale + Math.sin(a) * r * Math.sin(elevation) * .42;
+          const shine = .7 + .3 * Math.sin(time * 3 + o.phase);
+          ctx.fillStyle = `rgba(199, 236, 255, ${appear * shine})`;
+          ctx.beginPath();
+          ctx.arc(rootX + Math.cos(a) * r, y, o.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (formed > .95) {
+          const tipY = rootY - treeHeight * verticalScale;
+          ctx.fillStyle = `rgba(174, 221, 255, ${ease((formed - .95) / .05) * .68})`;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3 : 7;
+            const x = rootX + Math.cos(a) * r, y = tipY + Math.sin(a) * r;
+            i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalCompositeOperation = "source-over";
+        requestAnimationFrame(frame);
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = input.value.trim();
+        if (!name) {
+          error.hidden = false;
+          input.focus();
+          return;
+        }
+        error.hidden = true;
+        greeting.textContent = `${name}圣诞快乐`;
+        resetJourney();
+        overlay.setAttribute("aria-hidden", "true");
+        overlay.classList.add("is-hidden");
+        window.setTimeout(() => { overlay.hidden = true; }, 420);
+      });
+      input.addEventListener("input", () => { error.hidden = true; });
+      document.querySelector("#replay").addEventListener("click", resetJourney);
       window.addEventListener("resize", resize);
       resize();
       requestAnimationFrame(frame);
