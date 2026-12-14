@@ -670,8 +670,8 @@
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         centerX = width * .5;
-        treeHeight = Math.min(height * .62, width * .7, 650);
-        treeRadius = Math.min(width * .34, treeHeight * .46);
+        treeHeight = Math.min(height * .78, width * .82, 760);
+        treeRadius = Math.min(width * .43, treeHeight * .52);
         tree = Array.from({ length: Math.floor(clamp(width * height / 420, 850, 1850)) }, () => {
           const t = Math.sqrt(Math.random());
           const angle = rand(0, Math.PI * 2);
@@ -705,14 +705,19 @@
             phase: rand(0, 6)
           };
         });
-        snow = Array.from({ length: Math.min(180, Math.floor(width * height / 4700)) }, () => ({
+        snow = Array.from({ length: Math.min(210, Math.floor(width * height / 4300)) }, () => ({
           x: rand(0, width), y: rand(-height, height), z: rand(.15, 1),
-          size: rand(.7, 2.4), fall: rand(.5, 2.2), drift: rand(-.5, .5)
+          size: rand(.9, 2.8), fall: rand(.5, 2.2), drift: rand(-.5, .5)
         }));
         stars = Array.from({ length: Math.min(240, Math.floor(width * height / 4500)) }, () => ({
           x: rand(0, width), y: rand(0, height), size: rand(.4, 1.7), phase: rand(0, 6), speed: rand(.3, 1.5)
         }));
-        ripples = Array.from({ length: 5 }, (_, i) => i / 5);
+        ripples = Array.from({ length: 260 }, (_, i) => ({
+          angle: rand(0, Math.PI * 2),
+          phase: Math.floor(i / 52) / 5,
+          size: rand(.8, 1.8),
+          offset: rand(-5, 5)
+        }));
         resetJourney();
       }
 
@@ -747,9 +752,9 @@
         const treeProgress = clamp(Math.max(0, journey - HEART_TIME) / TREE_TIME, 0, 1);
         const formed = ease(treeProgress);
         const view = ease(treeProgress);
-        const elevation = .16 + view * .58;
+        const elevation = .16 + view * .98;
         const rootY = height * (.81 - view * .17);
-        const verticalScale = .69 - view * .14;
+        const verticalScale = .72 - view * .39;
         const spin = time * .18 * (1 - formed);
         const cosSpin = Math.cos(spin), sinSpin = Math.sin(spin);
         ctx.clearRect(0, 0, width, height);
@@ -768,7 +773,7 @@
           if (p.x < -5) p.x = width + 4;
           if (p.x > width + 5) p.x = -4;
           const scale = .5 + p.z * .9;
-          ctx.fillStyle = `rgba(239, 248, 255, ${.35 + p.z * .52})`;
+          ctx.fillStyle = `rgba(247, 251, 255, ${.62 + p.z * .36})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size * scale, 0, Math.PI * 2);
           ctx.fill();
@@ -777,24 +782,17 @@
 
         const rootX = centerX;
         ctx.globalCompositeOperation = "lighter";
-        for (const phase of ripples) {
-          const t = (time * .17 + phase) % 1;
-          const r = 9 + t * treeRadius * 1.45;
+        for (const p of ripples) {
+          const phase = (time * .17 + p.phase) % 1;
+          const radius = 10 + phase * treeRadius * 1.65 + p.offset;
+          const angle = p.angle + Math.sin(time * 1.2 + p.phase * 9) * .025;
+          const wave = .5 + .5 * Math.sin(radius * .035 - time * 4);
+          const x = rootX + Math.cos(angle) * radius;
+          const y = rootY + Math.sin(angle) * radius * (.15 + Math.sin(elevation) * .38);
+          const alpha = (.22 + wave * .63) * (.45 + formed * .55);
+          ctx.fillStyle = `rgba(${85 + Math.floor(wave * 70)}, ${179 + Math.floor(wave * 56)}, 255, ${alpha})`;
           ctx.beginPath();
-          ctx.ellipse(rootX, rootY, r, r * (.19 + Math.sin(elevation) * .25), 0, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(41, 151, 255, ${(1 - t) * (.16 + formed * .45)})`;
-          ctx.lineWidth = 1 + (1 - t);
-          ctx.stroke();
-        }
-        for (let i = 0; i < 180; i++) {
-          const a = i * 2.399 + time * .18;
-          const d = ((i * .618 + time * .11) % 1) * treeRadius * 1.55;
-          const r = d + Math.sin(d * .04 - time * 2) * 5;
-          const x = rootX + Math.cos(a) * r;
-          const y = rootY + Math.sin(a) * r * (.2 + Math.sin(elevation) * .25);
-          ctx.fillStyle = `rgba(65, 169, 255, ${.1 + (1 - d / (treeRadius * 1.55)) * .42})`;
-          ctx.beginPath();
-          ctx.arc(x, y, .65 + (1 - d / (treeRadius * 1.55)), 0, Math.PI * 2);
+          ctx.arc(x, y, p.size * (.75 + wave * .65), 0, Math.PI * 2);
           ctx.fill();
         }
 
@@ -809,7 +807,7 @@
           const x = rootX + (p.startX + (targetX - rootX - p.startX) * settle);
           const y = rootY + (targetY - rootY) * settle + Math.sin(time * 2.4 + p.phase) * (1 - settle) * 12;
           const twinkle = .66 + .34 * Math.sin(time * p.speed + p.phase);
-          ctx.fillStyle = `rgba(${55 + Math.floor(twinkle * 55)}, ${145 + Math.floor(twinkle * 70)}, 255, ${p.size > 1 ? .35 + settle * .58 : .3 + settle * .6})`;
+          ctx.fillStyle = `rgba(${91 + Math.floor(twinkle * 54)}, ${185 + Math.floor(twinkle * 55)}, 255, ${p.size > 1 ? .58 + settle * .4 : .5 + settle * .48})`;
           ctx.beginPath();
           ctx.arc(x, y, p.size * (.75 + twinkle * .35), 0, Math.PI * 2);
           ctx.fill();
@@ -823,8 +821,8 @@
           ctx.beginPath();
           ctx.moveTo(rootX + Math.cos(a) * inner, y + z * inner * Math.sin(elevation) * .42);
           ctx.lineTo(rootX + Math.cos(a) * outer, y + z * outer * Math.sin(elevation) * .42);
-          ctx.strokeStyle = `rgba(83, 183, 255, ${appear * (.35 + .25 * Math.sin(time * 3 + b.phase))})`;
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = `rgba(118, 207, 255, ${appear * (.6 + .35 * Math.sin(time * 3 + b.phase))})`;
+          ctx.lineWidth = 1.8;
           ctx.stroke();
         }
         for (const o of ornaments) {
